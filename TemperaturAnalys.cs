@@ -147,24 +147,100 @@ public class TemperaturAnalys
     }
 
     // USER STORY 7: visa alla dagar över ett tröskelvärde.
+    // "Över" betyder strikt större än, alltså inte lika med tröskelvärdet.
     public void SkrivUtOverTroskel(int troskel)
     {
-        // TODO
-        Console.WriteLine("User story 7 är inte klar än.");
+        Console.WriteLine($"Dagar med temperatur över {troskel} grader:");
+
+        // Räknare så att vi kan säga till om ingen dag uppfyllde villkoret.
+        int antal = 0;
+
+        // for-loop eftersom vi behöver index för att visa dagen.
+        for (int i = 0; i < _temperaturer.Length; i++)
+        {
+            if (_temperaturer[i] > troskel)
+            {
+                Console.WriteLine($"  {i + 1} maj: {_temperaturer[i]} grader");
+                antal++;
+            }
+        }
+
+        if (antal == 0)
+        {
+            Console.WriteLine("  Ingen dag var varmare än tröskelvärdet.");
+        }
     }
 
     // USER STORY 8: ange en dag och se dagen före, dagen och dagen efter.
     public void SkrivUtGrannar(int dag)
     {
-        // TODO: 1 maj har ingen dag före, 31 maj ingen dag efter.
-        Console.WriteLine("User story 8 är inte klar än.");
+        // Klassen skyddar sig själv: en ogiltig dag avvisas här också,
+        // även om Main redan kontrollerar inmatningen.
+        if (dag < 1 || dag > _temperaturer.Length)
+        {
+            Console.WriteLine("Ogiltig dag. Maj har dag 1–31.");
+            return;
+        }
+
+        int index = dag - 1;   // dagen börjar på 1, index på 0
+
+        // Dagen före – finns inte för 1 maj.
+        if (dag == 1)
+        {
+            Console.WriteLine("Dagen före:  finns inte (1 maj är första dagen i maj)");
+        }
+        else
+        {
+            Console.WriteLine($"Dagen före:  {dag - 1} maj: {_temperaturer[index - 1]} grader");
+        }
+
+        Console.WriteLine($"Vald dag:    {dag} maj: {_temperaturer[index]} grader");
+
+        // Dagen efter – finns inte för 31 maj.
+        if (dag == _temperaturer.Length)
+        {
+            Console.WriteLine("Dagen efter: finns inte (31 maj är sista dagen i maj)");
+        }
+        else
+        {
+            Console.WriteLine($"Dagen efter: {dag + 1} maj: {_temperaturer[index + 1]} grader");
+        }
     }
 
     // USER STORY 9: få den vanligaste temperaturen.
+    // Om flera temperaturer är lika vanliga visas alla, tillsammans med dagarna.
+    // Vi lagrar hela grader (int), så ingen avrundning behövs. Hade vi lagrat
+    // decimaltal hade vi avrundat med Math.Round innan vi räknade.
     public void SkrivUtVanligaste()
     {
-        // TODO: finns flera lika vanliga temperaturer ska alla visas.
-        Console.WriteLine("User story 9 är inte klar än.");
+        int lagsta = HittaLagsta();
+        int hogsta = HittaHogsta();
+
+        // Steg 1: hitta hur många gånger den vanligaste temperaturen förekommer.
+        // Vi provar varje temperatur från lägsta till högsta.
+        int flestGanger = 0;
+
+        for (int temp = lagsta; temp <= hogsta; temp++)
+        {
+            int antal = RaknaForekomster(temp);
+
+            if (antal > flestGanger)
+            {
+                flestGanger = antal;
+            }
+        }
+
+        // Steg 2: skriv ut ALLA temperaturer som förekommer lika många gånger.
+        Console.WriteLine($"Vanligaste temperaturen (förekommer {flestGanger} gånger):");
+
+        for (int temp = lagsta; temp <= hogsta; temp++)
+        {
+            if (RaknaForekomster(temp) == flestGanger)
+            {
+                Console.WriteLine($"{temp} grader, följande dagar:");
+                SkrivUtDagarMed(temp);
+            }
+        }
     }
 
     // ===== Privata hjälpmetoder – används bara inuti klassen =====
@@ -223,5 +299,21 @@ public class TemperaturAnalys
         Array.Copy(_temperaturer, kopia, _temperaturer.Length);
         Array.Sort(kopia);
         return kopia;
+    }
+
+    // Räknar hur många dagar som har en viss temperatur.
+    private int RaknaForekomster(int temperatur)
+    {
+        int antal = 0;
+
+        foreach (int temp in _temperaturer)
+        {
+            if (temp == temperatur)
+            {
+                antal++;
+            }
+        }
+
+        return antal;
     }
 }
