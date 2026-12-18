@@ -1,25 +1,19 @@
-# Reflektion – Labb 2: Disas temperaturanalys
+# Reflektion – Labb 2
 
-**Labbgrupp 31:** Yusuf …, Abdullahi Shire, Abdirahman Ahmed
+**Labbgrupp 31:** Yusuf Omar, Abdullahi Shire, Abdirahman Ahmed
 
 ## Arbetsfördelning
-- Yusuf: projekt och repo, klassen TemperaturAnalys, konstruktorn, menyn, US 1–4
-- Abdullahi Shire: US 5 (median) och US 6 (sortering)
-- Abdirahman Ahmed: US 7 (tröskelvärde), US 8 (dag före/efter) och US 9 (vanligaste)
+- Yusuf: klassen, menyn och US 1–4
+- Abdullahi: US 5 och 6
+- Abdirahman: US 7, 8 och 9
 
-## En array har en fast storlek
+## Reflektion
+En array har en fast storlek. Vår array har 31 platser och kan inte bli större.
+Om Disa vill lägga till fler dagar måste man göra en ny, större array och kopiera
+över allt, vilket är krångligt.
 
-Vad händer om Disa vill lägga till dagar i efterhand?
-…
+Om Disa vill analysera flera månader blir det också problem, eftersom månaderna har
+olika många dagar. Vår kod är dessutom låst till maj: 31 och "maj" står direkt i koden.
 
-Vad händer om Disa vill analysera flera månader?
-…
-
-Vilka begränsningar stötte vi på i vår egen kod?
-…
-
-## Vad hade fungerat bättre?
-…
-
-## När passar en array ändå bra?
-…
+En List hade varit bättre, eftersom den kan växa med Add(). Men för bara maj, som
+alltid har 31 dagar, fungerade en array bra.
