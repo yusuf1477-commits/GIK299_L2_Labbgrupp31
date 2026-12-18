@@ -78,69 +78,72 @@ public class TemperaturAnalys
         SkrivUtDagarMed(lagsta);
     }
 
-    // Hjälpmetod: returnerar den högsta temperaturen i arrayen.
-    // private eftersom den bara används inuti klassen.
-    // Ingen LINQ (.Max()) – vi letar själva med en loop.
-    private int HittaHogsta()
-    {
-        // Börja med första värdet och byt när vi hittar ett högre.
-        int hogsta = _temperaturer[0];
-
-        foreach (int temp in _temperaturer)
-        {
-            if (temp > hogsta)
-            {
-                hogsta = temp;
-            }
-        }
-
-        return hogsta;
-    }
-
-    // Hjälpmetod: returnerar den lägsta temperaturen i arrayen.
-    // Samma idé som HittaHogsta, men vi byter när vi hittar ett lägre värde.
-    private int HittaLagsta()
-    {
-        int lagsta = _temperaturer[0];
-
-        foreach (int temp in _temperaturer)
-        {
-            if (temp < lagsta)
-            {
-                lagsta = temp;
-            }
-        }
-
-        return lagsta;
-    }
-
-    // Hjälpmetod: skriver ut ALLA dagar som har en viss temperatur.
-    // Används av både user story 3 och 4, så vi slipper skriva samma loop två gånger.
-    private void SkrivUtDagarMed(int temperatur)
-    {
-        // for-loop eftersom vi behöver index för att räkna ut dagen.
-        for (int i = 0; i < _temperaturer.Length; i++)
-        {
-            if (_temperaturer[i] == temperatur)
-            {
-                Console.WriteLine($"  {i + 1} maj: {_temperaturer[i]} grader");
-            }
-        }
-    }
-
     // USER STORY 5: få mediantemperaturen.
+    // Medianen är mittenvärdet när temperaturerna står i storleksordning.
+    // Returnerar double eftersom medianen blir ett decimaltal vid jämnt antal värden.
     public double BeraknaMedian()
     {
-        // TODO
-        return 0;
+        // Vi sorterar en kopia så att originalet (dagarnas ordning) inte ändras.
+        int[] sorterad = SkapaSorteradKopia();
+
+        // 31 / 2 = 15 (heltalsdivision). Index 15 är mitten av 31 värden:
+        // 15 värden före (index 0–14) och 15 värden efter (index 16–30).
+        int mitten = sorterad.Length / 2;
+
+        // % ger resten vid division. Rest 1 betyder udda antal värden (t.ex. 31).
+        if (sorterad.Length % 2 == 1)
+        {
+            return sorterad[mitten];
+        }
+        else
+        {
+            // Jämnt antal: medianen är medelvärdet av de två mittersta.
+            // 2.0 i stället för 2 så att svaret kan få decimaler.
+            return (sorterad[mitten - 1] + sorterad[mitten]) / 2.0;
+        }
     }
 
     // USER STORY 6: sortera stigande eller fallande.
-    // stigande = true betyder lägst först, false betyder högst först.
+    // stigande = true betyder kallast först, false betyder varmast först.
     public void SkrivUtSorterad(bool stigande)
     {
-        // TODO: sortera en kopia, inte _temperaturer, och visa rätt dag för varje temperatur.
-        Console.WriteLine("User story 6 är inte klar än.");
+        // Vi sorterar KOPIOR, aldrig _temperaturer. Då står originalet kvar i
+        // dagordning, och user story 1 och 8 fungerar även efter sorteringen.
+        int[] sorteradeTemp = new int[_temperaturer.Length];
+        int[] dagar = new int[_temperaturer.Length];
+
+        // Fyll kopiorna: varje temperatur och dess dag hamnar på samma index.
+        for (int i = 0; i < _temperaturer.Length; i++)
+        {
+            sorteradeTemp[i] = _temperaturer[i];
+            dagar[i] = i + 1;
+        }
+
+        // Array.Sort med två arrayer sorterar den första (temperaturerna) stigande
+        // och flyttar den andra (dagarna) på exakt samma sätt.
+        // Så behåller vi kopplingen dag–temperatur. Array.Sort är inte LINQ.
+        Array.Sort(sorteradeTemp, dagar);
+
+        if (stigande)
+        {
+            Console.WriteLine("Sorterat stigande (kallast först):");
+
+            // Framifrån: från lägsta till högsta temperatur.
+            for (int i = 0; i < sorteradeTemp.Length; i++)
+            {
+                Console.WriteLine($"{dagar[i]} maj: {sorteradeTemp[i]} grader");
+            }
+        }
+        else
+        {
+            Console.WriteLine("Sorterat fallande (varmast först):");
+
+            // Bakifrån: samma sortering, men vi läser från högsta till lägsta.
+            for (int i = sorteradeTemp.Length - 1; i >= 0; i--)
+            {
+                Console.WriteLine($"{dagar[i]} maj: {sorteradeTemp[i]} grader");
+            }
+        }
     }
 
     // USER STORY 7: visa alla dagar över ett tröskelvärde.
@@ -162,5 +165,63 @@ public class TemperaturAnalys
     {
         // TODO: finns flera lika vanliga temperaturer ska alla visas.
         Console.WriteLine("User story 9 är inte klar än.");
+    }
+
+    // ===== Privata hjälpmetoder – används bara inuti klassen =====
+
+    // Returnerar den högsta temperaturen. Ingen LINQ (.Max()) – vi letar med en loop.
+    private int HittaHogsta()
+    {
+        // Börja med första värdet och byt när vi hittar ett högre.
+        int hogsta = _temperaturer[0];
+
+        foreach (int temp in _temperaturer)
+        {
+            if (temp > hogsta)
+            {
+                hogsta = temp;
+            }
+        }
+
+        return hogsta;
+    }
+
+    // Returnerar den lägsta temperaturen. Samma idé som HittaHogsta.
+    private int HittaLagsta()
+    {
+        int lagsta = _temperaturer[0];
+
+        foreach (int temp in _temperaturer)
+        {
+            if (temp < lagsta)
+            {
+                lagsta = temp;
+            }
+        }
+
+        return lagsta;
+    }
+
+    // Skriver ut ALLA dagar som har en viss temperatur.
+    // Används av flera user stories, så vi slipper skriva samma loop flera gånger.
+    private void SkrivUtDagarMed(int temperatur)
+    {
+        for (int i = 0; i < _temperaturer.Length; i++)
+        {
+            if (_temperaturer[i] == temperatur)
+            {
+                Console.WriteLine($"  {i + 1} maj: {_temperaturer[i]} grader");
+            }
+        }
+    }
+
+    // Returnerar en sorterad kopia av temperaturerna (stigande).
+    // Originalarrayen ändras inte. Array.Copy och Array.Sort är tillåtna (inte LINQ).
+    private int[] SkapaSorteradKopia()
+    {
+        int[] kopia = new int[_temperaturer.Length];
+        Array.Copy(_temperaturer, kopia, _temperaturer.Length);
+        Array.Sort(kopia);
+        return kopia;
     }
 }
